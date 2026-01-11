@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>증상 기반 질병 예측 사이트</title>
+  <meta name="description" content="15가지 증상을 선택하면 겹치는 증상을 바탕으로 질병 가능성을 예측합니다.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f4f7;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    .symptom {
+      margin: 8px 0;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      font-size: 16px;
+      background-color: #2d7ff9;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1c66d4;
+    }
+    .result {
+      margin-top: 25px;
+      padding: 15px;
+      background: #eef3ff;
+      border-radius: 8px;
+    }
+    .warning {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>증상 기반 질병 예측</h1>
+    <p>현재 느끼는 증상을 모두 선택하세요.</p>
+
+    <form>
+      <div class="symptom"><input type="checkbox" value="fever"> 발열</div>
+      <div class="symptom"><input type="checkbox" value="cough"> 기침</div>
+      <div class="symptom"><input type="checkbox" value="sore"> 인후통</div>
+      <div class="symptom"><input type="checkbox" value="runny"> 콧물</div>
+      <div class="symptom"><input type="checkbox" value="headache"> 두통</div>
+      <div class="symptom"><input type="checkbox" value="fatigue"> 피로감</div>
+      <div class="symptom"><input type="checkbox" value="muscle"> 근육통</div>
+      <div class="symptom"><input type="checkbox" value="chills"> 오한</div>
+      <div class="symptom"><input type="checkbox" value="nausea"> 메스꺼움</div>
+      <div class="symptom"><input type="checkbox" value="vomit"> 구토</div>
+      <div class="symptom"><input type="checkbox" value="diarrhea"> 설사</div>
+      <div class="symptom"><input type="checkbox" value="chest"> 가슴 통증</div>
+      <div class="symptom"><input type="checkbox" value="breath"> 호흡 곤란</div>
+      <div class="symptom"><input type="checkbox" value="dizzy"> 어지럼증</div>
+      <div class="symptom"><input type="checkbox" value="rash"> 발진</div>
+
+      <button type="button" onclick="predict()">결과 확인</button>
+    </form>
+
+    <div id="result" class="result" style="display:none;"></div>
+
+    <div class="warning">
+      ※ 본 결과는 참고용이며, 의료적 진단을 대신하지 않습니다.
+    </div>
+  </div>
+
+  <script>
+    function predict() {
+      const checked = document.querySelectorAll('input[type=checkbox]:checked');
+      let symptoms = [];
+      checked.forEach(c => symptoms.push(c.value));
+
+      const diseases = [
+        { name: "감기", conditions: ["cough", "sore", "runny"] },
+        { name: "독감", conditions: ["fever", "muscle", "chills"] },
+        { name: "장염", conditions: ["nausea", "vomit", "diarrhea"] },
+        { name: "호흡기 질환", conditions: ["cough", "breath"] },
+        { name: "바이러스성 질환", conditions: ["fever", "rash"] },
+        { name: "신경계 질환 가능성", conditions: ["headache", "dizzy"] }
+      ];
+
+      let results = [];
+
+      diseases.forEach(d => {
+        let match = d.conditions.filter(c => symptoms.includes(c)).length;
+        if (match >= 2) {
+          results.push(d.name);
+        }
+      });
+
+      const resultDiv = document.getElementById("result");
+      resultDiv.style.display = "block";
+
+      if (results.length === 0) {
+        resultDiv.innerHTML =
+          "<strong>특정 질환을 예측하기 어렵습니다.</strong><br>증상이 지속되면 병원 방문을 권장합니다.";
+      } 
+      else if (results.length === 1) {
+        resultDiv.innerHTML =
+          `<strong>의심되는 질환:</strong><br>${results[0]}`;
+      } 
+      else {
+        resultDiv.innerHTML =
+          `<strong>겹치는 증상이 있어 다음 질환들이 모두 가능성 있습니다.</strong>
+           <ul>${results.map(r => `<li>${r}</li>`).join("")}</ul>`;
+      }
+    }
+  </script>
+</body>
+</html>
